@@ -89,7 +89,7 @@ const CARDS=[
 ["codes","M9 7 4 12l5 5M15 7l5 5-5 5","MY CODES","ویرایشگر HTML/CSS/JS","HTML/CSS/JS editor"],
 ["keys","M14 10a4 4 0 1 0-3.5 4L21 21v-3h-3v-3h-3l-2-2","KEYS & SIGNATURES","کلیدها و امضا","Keys and signing"],
 ["set","M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19 12l2-1-2-4-2 1-2-1-1-2H9L8 7 6 8 4 7l-2 4 2 1v2l-2 1 2 4 2-1 2 1 1 2h4l1-2 2-1 2 1 2-4-2-1z","SETTINGS","زبان، تم و اتصال","Language, theme, connection"]];
-const svg=p=>\`<span class="ic"><svg viewBox="0 0 24 24"><path d="\${p}"/></svg></span>\`;
+const svg=p=>`<span class="ic"><svg viewBox="0 0 24 24"><path d="${p}"/></svg></span>`;
 const J=(k,d)=>{try{return JSON.parse(L[k])||d}catch{return d}};
 const fmt=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.ceil(n/1024)+" KB";
 const dl=(blob,name)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)};
@@ -105,8 +105,8 @@ $("#bt").onclick=()=>{theme=theme=="dark"?"light":"dark";L.theme=theme;applyShel
 
 let cur="home";
 function go(id){cur=id;(VIEWS[id]||VIEWS.home)();scrollTo(0,0)}
-const wrap=(id,body)=>{const c=cardName(id);V.innerHTML=\`<button class="pill" onclick="go('home')">← \${t("back")}</button><div class="panel" style="margin-top:12px"><h3>\${c[2]}</h3>\${body}<div id="log" class="log"></div></div>\`};
-const filePick=(acc,multi)=>\`<input id="f" type="file" accept="\${acc}" \${multi?"multiple":""}>\`;
+const wrap=(id,body)=>{const c=cardName(id);V.innerHTML=`<button class="pill" onclick="go('home')">← ${t("back")}</button><div class="panel" style="margin-top:12px"><h3>${c[2]}</h3>${body}<div id="log" class="log"></div></div>`};
+const filePick=(acc,multi)=>`<input id="f" type="file" accept="${acc}" ${multi?"multiple":""}>`;
 async function zipFrom(list){
  const z=new JSZip();
  for(const f of list){
@@ -120,30 +120,30 @@ const allFiles=()=>[...($("#f")?.files||[]),...($("#d")?.files||[])];
 
 const VIEWS={
 home(){
- V.innerHTML=\`<div class="hero" onclick="go('h2a')"><h2>\${t("hero")}</h2><p>\${t("heroP")}</p></div><div class="grid">\${CARDS.slice(1).map(c=>\`<button class="card" onclick="go('\${c[0]}')">\${svg(c[1])}<b>\${c[2]}</b><span>\${lang=="fa"?c[3]:c[4]}</span></button>\`).join("")}</div>\`;
+ V.innerHTML=`<div class="hero" onclick="go('h2a')"><h2>${t("hero")}</h2><p>${t("heroP")}</p></div><div class="grid">${CARDS.slice(1).map(c=>`<button class="card" onclick="go('${c[0]}')">${svg(c[1])}<b>${c[2]}</b><span>${lang=="fa"?c[3]:c[4]}</span></button>`).join("")}</div>`;
 },
 h2a(mode){
  const zipOnly=mode=="z";
- wrap(zipOnly?"z2a":"h2a",\`<label>\${t("file")}</label>\${filePick(zipOnly?".zip":".html,.htm,.zip")}\${zipOnly?"":\`<label>\${t("folder")}</label><input id="d" type="file" webkitdirectory>\`}
- <label>\${t("name")}</label><input id="n" value="My Application">
- <label>\${t("pkg")}</label><input id="p" value="com.example.myapp" dir="ltr">
- <div class="row"><div><label>\${t("vn")}</label><input id="vn" value="1.0.0" dir="ltr"></div><div><label>\${t("vc")}</label><input id="vc" type="number" value="1" min="1"></div></div>
- <div class="row"><div><label>\${t("ori")}</label><select id="o"><option value="unspecified">Auto</option><option>portrait</option><option>landscape</option></select></div><div><label>\${t("col")}</label><input id="c" type="color" value="#1d2a4a"></div></div>
- <button class="btn" id="go">\${t("build")}</button>\`);
+ wrap(zipOnly?"z2a":"h2a",`<label>${t("file")}</label>${filePick(zipOnly?".zip":".html,.htm,.zip")}${zipOnly?"":`<label>${t("folder")}</label><input id="d" type="file" webkitdirectory>`}
+ <label>${t("name")}</label><input id="n" value="My Application">
+ <label>${t("pkg")}</label><input id="p" value="com.example.myapp" dir="ltr">
+ <div class="row"><div><label>${t("vn")}</label><input id="vn" value="1.0.0" dir="ltr"></div><div><label>${t("vc")}</label><input id="vc" type="number" value="1" min="1"></div></div>
+ <div class="row"><div><label>${t("ori")}</label><select id="o"><option value="unspecified">Auto</option><option>portrait</option><option>landscape</option></select></div><div><label>${t("col")}</label><input id="c" type="color" value="#1d2a4a"></div></div>
+ <button class="btn" id="go">${t("build")}</button>`);
  $("#go").onclick=build;
 },
 z2a(){VIEWS.h2a("z");},
 async h2z(){
- wrap("h2z",\`<label>\${t("file")}</label>\${filePick("*",1)}<label>\${t("folder")}</label><input id="d" type="file" webkitdirectory><label>ZIP name</label><input id="zn" value="project" dir="ltr"><button class="btn" id="go">\${t("go")}</button>\`);
+ wrap("h2z",`<label>${t("file")}</label>${filePick("*",1)}<label>${t("folder")}</label><input id="d" type="file" webkitdirectory><label>ZIP name</label><input id="zn" value="project" dir="ltr"><button class="btn" id="go">${t("go")}</button>`);
  $("#go").onclick=async()=>{const fs=allFiles();if(!fs.length)return say(t("pick"),"er");const z=new JSZip();
   fs.forEach(f=>z.file(f.webkitRelativePath?f.webkitRelativePath.split("/").slice(1).join("/"):f.name,f));
   const b=await z.generateAsync({type:"blob"});dl(b,($("#zn").value||"project")+".zip");say("ZIP · "+fmt(b.size),"ok")};
 },
 z2h(){
- wrap("z2h",\`<label>ZIP</label>\${filePick(".zip")}<button class="btn" id="go">\${t("go")}</button><div id="out"></div>\`);
+ wrap("z2h",`<label>ZIP</label>${filePick(".zip")}<button class="btn" id="go">${t("go")}</button><div id="out"></div>`);
  $("#go").onclick=async()=>{const f=$("#f").files[0];if(!f)return say(t("pick"),"er");
   const z=await JSZip.loadAsync(f),names=Object.keys(z.files).filter(n=>!z.files[n].dir),idx=names.find(n=>/(^|\/)index\.html$/i.test(n));
-  $("#out").innerHTML=names.map(n=>\`<div class="item"><small>\${n}</small></div>\`).join("");
+  $("#out").innerHTML=names.map(n=>`<div class="item"><small>${n}</small></div>`).join("");
   say(idx?"index.html: "+idx:"index.html not found",idx?"ok":"er");
   if(idx){const b=document.createElement("button");b.className="btn";b.textContent=t("open");b.onclick=async()=>window.open(URL.createObjectURL(new Blob([await z.file(idx).async("blob")],{type:"text/html"})));$("#out").prepend(b)}};
 },
@@ -151,31 +151,31 @@ a2z(){apkTool("a2z")},a2h(){apkTool("a2h")},
 apps(){list("apps")},dls(){list("dls")},
 codes(){
  const S=J("codes",{"index.html":"<h1>Hello</h1>"});let sel=Object.keys(S)[0];
- const draw=()=>{wrap("codes",\`<select id="s">\${Object.keys(S).map(k=>\`<option \${k==sel?"selected":""}>\${k}</option>\`).join("")}</select><textarea id="t"></textarea>
- <div class="row"><button class="btn" id="sv">\${t("save")}</button><button class="btn g" id="nw">\${t("new")}</button><button class="btn g" id="rn">\${t("ren")}</button><button class="btn g" id="cp">\${t("copy")}</button><button class="btn g" id="pv">\${t("prev")}</button><button class="btn g" id="rm">\${t("rm")}</button></div><div id="pf"></div>\`);
+ const draw=()=>{wrap("codes",`<select id="s">${Object.keys(S).map(k=>`<option ${k==sel?"selected":""}>${k}</option>`).join("")}</select><textarea id="t"></textarea>
+ <div class="row"><button class="btn" id="sv">${t("save")}</button><button class="btn g" id="nw">${t("new")}</button><button class="btn g" id="rn">${t("ren")}</button><button class="btn g" id="cp">${t("copy")}</button><button class="btn g" id="pv">${t("prev")}</button><button class="btn g" id="rm">${t("rm")}</button></div><div id="pf"></div>`);
   $("#t").value=S[sel]||"";const sv=()=>{S[sel]=$("#t").value;L.codes=JSON.stringify(S)};
   $("#s").onchange=e=>{sv();sel=e.target.value;draw()};$("#sv").onclick=()=>{sv();say("✓","ok")};
   $("#nw").onclick=()=>{const n=prompt("name.html / .css / .js");if(n&&!S[n]){sv();S[n]="";sel=n;sv();draw()}};
   $("#rn").onclick=()=>{const n=prompt("name",sel);if(n&&n!=sel&&!S[n]){sv();S[n]=S[sel];delete S[sel];sel=n;sv();draw()}};
   $("#cp").onclick=()=>navigator.clipboard.writeText($("#t").value).then(()=>say("✓","ok"));
   $("#rm").onclick=()=>{if(Object.keys(S).length>1&&confirm(sel)){delete S[sel];sel=Object.keys(S)[0];sv();draw()}};
-  $("#pv").onclick=()=>{sv();let h=S["index.html"]||S[sel];h=h.replace(/<link[^>]+href="([^"]+\.css)"[^>]*>/g,(m,f)=>S[f]!=null?\`<style>\${S[f]}</style>\`:m).replace(/<script[^>]+src="([^"]+\.js)"[^>]*><\/script>/g,(m,f)=>S[f]!=null?\`<script>\${S[f]}<\/script>\`:m);
+  $("#pv").onclick=()=>{sv();let h=S["index.html"]||S[sel];h=h.replace(/<link[^>]+href="([^"]+\.css)"[^>]*>/g,(m,f)=>S[f]!=null?`<style>${S[f]}</style>`:m).replace(/<script[^>]+src="([^"]+\.js)"[^>]*><\/script>/g,(m,f)=>S[f]!=null?`<script>${S[f]}<\/script>`:m);
    $("#pf").innerHTML='<iframe sandbox="allow-scripts"></iframe>';$("#pf iframe").srcdoc=h}};
  draw();
 },
-keys(){wrap("keys",\`<p>\${t("keysT")}</p>\`)},
+keys(){wrap("keys",`<p>${t("keysT")}</p>`)},
 set(){
- wrap("set",\`<label>Backend URL</label><input id="u" dir="ltr" value="\${L.api||""}" placeholder="https://your-backend.example.com"><label>APP_KEY</label><input id="k" type="password" dir="ltr" value="\${L.key||""}">
- <div class="row"><button class="btn" id="sv">\${t("save")}</button><button class="btn g" id="cl">\${t("clear")}</button></div><p style="margin-top:12px;color:var(--mut);font-size:12px">APK MASTER 1.0.0</p>\`);
+ wrap("set",`<label>Backend URL</label><input id="u" dir="ltr" value="${L.api||""}" placeholder="https://your-backend.example.com"><label>APP_KEY</label><input id="k" type="password" dir="ltr" value="${L.key||""}">
+ <div class="row"><button class="btn" id="sv">${t("save")}</button><button class="btn g" id="cl">${t("clear")}</button></div><p style="margin-top:12px;color:var(--mut);font-size:12px">APK MASTER 1.0.0</p>`);
  $("#sv").onclick=()=>{L.api=$("#u").value.trim().replace(/\/$/,"");L.key=$("#k").value;say("✓","ok")};
  $("#cl").onclick=()=>{["apps","codes"].forEach(k=>delete L[k]);say("✓","ok")};
 }};
 function apkTool(id){
- wrap(id,\`<label>APK</label>\${filePick(".apk")}<button class="btn" id="go">\${t("go")}</button><div id="out"></div>\`);
+ wrap(id,`<label>APK</label>${filePick(".apk")}<button class="btn" id="go">${t("go")}</button><div id="out"></div>`);
  $("#go").onclick=async()=>{const f=$("#f").files[0];if(!f)return say(t("pick"),"er");
   const z=await JSZip.loadAsync(f),all=Object.keys(z.files).filter(n=>!z.files[n].dir);
   const names=id=="a2h"?all.filter(n=>/\.(html?|css|js)$/i.test(n)&&/^assets\//.test(n)):all;
-  $("#out").innerHTML=\`<p>\${f.name} · \${fmt(f.size)} · \${all.length} files</p>\`+names.slice(0,300).map(n=>\`<div class="item"><small>\${n}</small></div>\`).join("");
+  $("#out").innerHTML=`<p>${f.name} · ${fmt(f.size)} · ${all.length} files</p>`+names.slice(0,300).map(n=>`<div class="item"><small>${n}</small></div>`).join("");
   if(!names.length)return say("No web files found. Compiled code needs APKTool/JADX on a computer.","er");
   const o=new JSZip();for(const n of names)o.file(n,await z.file(n).async("uint8array"));
   const b=await o.generateAsync({type:"blob"});dl(b,f.name.replace(/\.apk$/i,"")+(id=="a2h"?"-web":"")+".zip");say("ZIP · "+fmt(b.size),"ok")};
