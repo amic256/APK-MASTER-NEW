@@ -134,7 +134,7 @@ async h2z(){
 z2h(){
  wrap("z2h",\`<label>ZIP</label>\${filePick(".zip")}<button class="btn" id="go">\${t("go")}</button><div id="out"></div>\`);
  $("#go").onclick=async()=>{const f=$("#f").files[0];if(!f)return say(t("pick"),"er");
-  const z=await JSZip.loadAsync(f),names=Object.keys(z.files).filter(n=>!z.files[n].dir),idx=names.find(n=>/(^|\\/)index\\.html$/i.test(n));
+  const z=await JSZip.loadAsync(f),names=Object.keys(z.files).filter(n=>!z.files[n].dir),idx=names.find(n=>/(^|\/)index\.html$/i.test(n));
   $("#out").innerHTML=names.map(n=>\`<div class="item"><small>\${n}</small></div>\`).join("");
   say(idx?"index.html: "+idx:"index.html not found",idx?"ok":"er");
   if(idx){const b=document.createElement("button");b.className="btn";b.textContent=t("open");b.onclick=async()=>window.open(URL.createObjectURL(new Blob([await z.file(idx).async("blob")],{type:"text/html"})));$("#out").prepend(b)}};
@@ -151,7 +151,7 @@ codes(){
   $("#rn").onclick=()=>{const n=prompt("name",sel);if(n&&n!=sel&&!S[n]){sv();S[n]=S[sel];delete S[sel];sel=n;sv();draw()}};
   $("#cp").onclick=()=>navigator.clipboard.writeText($("#t").value).then(()=>say("✓","ok"));
   $("#rm").onclick=()=>{if(Object.keys(S).length>1&&confirm(sel)){delete S[sel];sel=Object.keys(S)[0];sv();draw()}};
-  $("#pv").onclick=()=>{sv();let h=S["index.html"]||S[sel];h=h.replace(/<link[^>]+href="([^"]+\\.css)"[^>]*>/g,(m,f)=>S[f]!=null?\`<style>\${S[f]}</style>\`:m).replace(/<script[^>]+src="([^"]+\\.js)"[^>]*><\\/script>/g,(m,f)=>S[f]!=null?\`<script>\${S[f]}<\\/script>\`:m);
+  $("#pv").onclick=()=>{sv();let h=S["index.html"]||S[sel];h=h.replace(/<link[^>]+href="([^"]+\.css)"[^>]*>/g,(m,f)=>S[f]!=null?\`<style>\${S[f]}</style>\`:m).replace(/<script[^>]+src="([^"]+\.js)"[^>]*><\/script>/g,(m,f)=>S[f]!=null?\`<script>\${S[f]}<\/script>\`:m);
    $("#pf").innerHTML='<iframe sandbox="allow-scripts"></iframe>';$("#pf iframe").srcdoc=h}};
  draw();
 },
@@ -159,18 +159,18 @@ keys(){wrap("keys",\`<p>\${t("keysT")}</p>\`)},
 set(){
  wrap("set",\`<label>Backend URL</label><input id="u" dir="ltr" value="\${L.api||""}" placeholder="https://your-backend.example.com"><label>APP_KEY</label><input id="k" type="password" dir="ltr" value="\${L.key||""}">
  <div class="row"><button class="btn" id="sv">\${t("save")}</button><button class="btn g" id="cl">\${t("clear")}</button></div><p style="margin-top:12px;color:var(--mut);font-size:12px">APK MASTER 1.0.0</p>\`);
- $("#sv").onclick=()=>{L.api=$("#u").value.trim().replace(/\\/$/,"");L.key=$("#k").value;say("✓","ok")};
+ $("#sv").onclick=()=>{L.api=$("#u").value.trim().replace(/\/$/,"");L.key=$("#k").value;say("✓","ok")};
  $("#cl").onclick=()=>{["apps","codes"].forEach(k=>delete L[k]);say("✓","ok")};
 }};
 function apkTool(id){
  wrap(id,\`<label>APK</label>\${filePick(".apk")}<button class="btn" id="go">\${t("go")}</button><div id="out"></div>\`);
  $("#go").onclick=async()=>{const f=$("#f").files[0];if(!f)return say(t("pick"),"er");
   const z=await JSZip.loadAsync(f),all=Object.keys(z.files).filter(n=>!z.files[n].dir);
-  const names=id=="a2h"?all.filter(n=>/\\.(html?|css|js)$/i.test(n)&&/^assets\\//.test(n)):all;
+  const names=id=="a2h"?all.filter(n=>/\.(html?|css|js)$/i.test(n)&&/^assets\//.test(n)):all;
   $("#out").innerHTML=\`<p>\${f.name} · \${fmt(f.size)} · \${all.length} files</p>\`+names.slice(0,300).map(n=>\`<div class="item"><small>\${n}</small></div>\`).join("");
   if(!names.length)return say("No web files found. Compiled code needs APKTool/JADX on a computer.","er");
   const o=new JSZip();for(const n of names)o.file(n,await z.file(n).async("uint8array"));
-  const b=await o.generateAsync({type:"blob"});dl(b,f.name.replace(/\\.apk$/i,"")+(id=="a2h"?"-web":"")+".zip");say("ZIP · "+fmt(b.size),"ok")};
+  const b=await o.generateAsync({type:"blob"});dl(b,f.name.replace(/\.apk$/i,"")+(id=="a2h"?"-web":"")+".zip");say("ZIP · "+fmt(b.size),"ok")};
 }
 const api=async(p,o={})=>{if(!L.api||!L.key)throw Error(t("noapi"));const r=await fetch(L.api+p,{...o,headers:{"x-key":L.key,"content-type":"application/json"}});if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||r.status);return r};
 async function fetchApk(id){
@@ -181,19 +181,19 @@ async function build(){
  const v=k=>$("#"+k).value.trim(),fs=allFiles();
  if(!fs.length)return say(t("pick"),"er");
  if(!v("n"))return say(t("noname"),"er");
- if(!/^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$/.test(v("p")))return say(t("badpkg"),"er");
+ if(!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(v("p")))return say(t("badpkg"),"er");
  try{
   say("1/4 …");const z=await zipFrom(fs);
-  if(!Object.keys(z.files).some(n=>/(^|\\/)index\\.html$/i.test(n)))return say("index.html not found in project","er");
+  if(!Object.keys(z.files).some(n=>/(^|\/)index\.html$/i.test(n)))return say("index.html not found in project","er");
   const zipBase64=await z.generateAsync({type:"base64"});
   say("2/4 …");
   const {id}=await (await api("/api/build",{method:"POST",body:JSON.stringify({zipBase64,name:v("n"),pkg:v("p"),versionName:v("vn"),versionCode:v("vc"),orientation:$("#o").value,color:$("#c").value})})).json();
   const A=J("apps",[]);const rec={id,name:v("n"),pkg:v("p"),ver:v("vn"),date:new Date().toISOString().slice(0,10),status:"building"};A.unshift(rec);L.apps=JSON.stringify(A);
   for(;;){
    await new Promise(r=>setTimeout(r,10000));
-   const s=await (await api("/api/status/"+id)).json();say("3/4 "+s.status+(s.url?"\\n"+s.url:""));
+   const s=await (await api("/api/status/"+id)).json();say("3/4 "+s.status+(s.url?"\n"+s.url:""));
    if(s.status=="completed"){rec.status=s.conclusion;L.apps=JSON.stringify(A);
-    if(s.conclusion=="success"){say("4/4 …");await fetchApk(id)}else say("Build "+s.conclusion+"\\n"+s.url,"er");break}
+    if(s.conclusion=="success"){say("4/4 …");await fetchApk(id)}else say("Build "+s.conclusion+"\n"+s.url,"er");break}
   }
  }catch(e){say(e.message,"er")}
 }
