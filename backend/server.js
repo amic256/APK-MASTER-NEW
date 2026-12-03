@@ -63,10 +63,11 @@ app.post("/api/build", authorized, async (req, res) => {
     const id = crypto.randomBytes(10).toString("hex");
     const branch = branchFor(id);
     const { data: baseRef } = await octokit.git.getRef({ owner: OWNER, repo: REPO, ref: "heads/main" });
+    const { data: baseCommit } = await octokit.git.getCommit({ owner: OWNER, repo: REPO, commit_sha: baseRef.object.sha });
     const { data: createdRef } = await octokit.git.createRef({ owner: OWNER, repo: REPO, ref: "refs/heads/" + branch, sha: baseRef.object.sha });
     const { data: blob } = await octokit.git.createBlob({ owner: OWNER, repo: REPO, content: zipBase64, encoding: "base64" });
     const { data: tree } = await octokit.git.createTree({
-      owner: OWNER, repo: REPO, base_tree: baseRef.object.sha,
+      owner: OWNER, repo: REPO, base_tree: baseCommit.tree.sha,
       tree: [{ path: "build-input.zip", mode: "100644", type: "blob", sha: blob.sha }]
     });
     const { data: commit } = await octokit.git.createCommit({
