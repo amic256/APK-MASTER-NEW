@@ -1,16 +1,50 @@
 # APK MASTER
 
-رابط وب فارسی/انگلیسی برای ابزارهای پایه HTML و APK.
+نسخهٔ وب APK MASTER به همراه API ساخت APK اندروید.
 
-## اجرا
-- فایل `index.html` را در مرورگر باز کنید.
-- پردازش‌های پایه مانند بسته‌بندی HTML در ZIP و ابزارهای محلی در مرورگر انجام می‌شوند.
-- در بخش HTML → APK، خروجی یک **پروژه Android Studio به‌صورت ZIP** است؛ APK نصب‌شدنی نهایی نیست.
-- برای تولید APK باید پروژهٔ ZIP را در Android Studio یا محیط سازگار باز و Build کنید.
+## قابلیت‌های وب
+- HTML و پوشهٔ پروژه → ZIP
+- بازکردن و فهرست‌کردن فایل‌های ZIP
+- استخراج فایل‌های وب از APK (در حد فایل‌هایی که داخل APK موجودند)
+- ویرایشگر ساده HTML/CSS/JS
+- فهرست خروجی‌ها و تنظیمات
 
-## نکات امنیتی
-- این مخزن عمومی است؛ هیچ رمز، توکن GitHub، کلید API یا فایل keystore خصوصی را در آن قرار ندهید.
-- فایل‌های کلید امضای اندروید باید محرمانه و خارج از مخزن نگهداری شوند.
+## ساخت APK واقعی
+بخش HTML → APK فایل پروژه را به API می‌فرستد. API یک Build اختصاصی در GitHub Actions ایجاد می‌کند؛ GitHub Actions پروژه را داخل یک برنامهٔ Android WebView قرار می‌دهد، آن را با Gradle می‌سازد و APK را برای دانلود آماده می‌کند.
 
-## وضعیت
-این مخزن فعلاً نسخهٔ وب APK MASTER را نگه می‌دارد. ساخت APK واقعی به مرحلهٔ کامپایل اندروید جداگانه نیاز دارد.
+APK فعلی از نوع **Debug-signed** است؛ برای نصب و آزمایش مناسب است، اما کلید انتشار اختصاصی و آمادهٔ انتشار در Google Play نیست.
+
+## راه‌اندازی Backend روی Render
+
+سرویس Node در پوشهٔ `backend` قرار دارد. این متغیرها باید در Render → Environment ثبت شوند:
+
+- `APP_KEY`: یک رشتهٔ تصادفی محرمانه با حداقل ۳۲ کاراکتر. همین مقدار را در تنظیمات APK MASTER وارد کنید.
+- `GITHUB_TOKEN`: توکن Fine-grained فقط برای همین مخزن.
+- `GITHUB_OWNER`: `amic256`
+- `GITHUB_REPO`: `APK-MASTER-NEW`
+- `GITHUB_WORKFLOW`: `build-apk.yml`
+- `FRONTEND_ORIGIN`: `https://amic256.github.io`
+
+برای توکن GitHub فقط این دسترسی‌ها را روی همین مخزن بدهید:
+- Contents: Read and write
+- Actions: Read and write
+- Metadata: Read-only
+
+توکن را در چت، فایل‌های مخزن یا کد HTML قرار ندهید؛ فقط در Environment سرویس Render ثبت کنید. اگر GitHub Actions برای مخزن فعال نیست، از Settings → Actions آن را فعال کنید.
+
+## API
+- `GET /health`
+- `POST /api/build`
+- `GET /api/status/:id`
+- `GET /api/download/:id`
+
+درخواست‌های ساخت باید هدر `x-key` داشته باشند. فایل ورودی باید ZIP معتبر و شامل `index.html` باشد. حداکثر حجم ورودی ۱۸ مگابایت است.
+
+## اجرای محلی Backend
+```bash
+cd backend
+npm install
+APP_KEY="replace-with-a-long-random-secret" GITHUB_TOKEN="your-token" npm start
+```
+
+هرگز کلیدها یا توکن واقعی را Commit نکنید.
