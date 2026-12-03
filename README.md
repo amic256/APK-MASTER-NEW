@@ -48,3 +48,8 @@ APP_KEY="replace-with-a-long-random-secret" GITHUB_TOKEN="your-token" npm start
 ```
 
 هرگز کلیدها یا توکن واقعی را Commit نکنید.
+
+
+## راه‌اندازی رایگان با Cloudflare Workers
+
+اگر از Cloudflare استفاده می‌کنید، فایل آمادهٔ Worker در مسیر `cloudflare/worker.js` و راهنمای مرحله‌به‌مرحله در `cloudflare/README.md` است. در این روش نیازی به سرویس Render نیست. بعد از Deploy کردن Worker، آدرس آن و مقدار Secret با نام `APP_KEY` را در تنظیمات APK MASTER وارد کنید. ساخت APK همچنان از GitHub Actions همین مخزن استفاده می‌کند.
