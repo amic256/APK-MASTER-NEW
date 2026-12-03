@@ -187,8 +187,9 @@ function apkTool(id){
   const b=await o.generateAsync({type:"blob"});dl(b,f.name.replace(/\.apk$/i,"")+(id=="a2h"?"-web":"")+".zip");say("ZIP · "+fmt(b.size),"ok")};
 }
 const api=async(p,o={})=>{if(!L.api||!L.key)throw Error(t("noapi"));const r=await fetch(L.api+p,{...o,headers:{"x-key":L.key,"content-type":"application/json"}});if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||r.status);return r};
+async function sendBuild(zipBase64,meta){if(!L.api||!L.key)throw Error(t("noapi"));const q=new URLSearchParams(meta);const r=await fetch(L.api+"/api/build?"+q.toString(),{method:"POST",headers:{"x-key":L.key,"content-type":"text/plain"},body:zipBase64});if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||r.status);return r.json()}
 async function fetchApk(id){
- try{const r=await api("/api/download/"+id),z=await JSZip.loadAsync(await r.blob()),b=await z.file("app.apk").async("blob"),a=J("apps",[]).find(x=>x.id==id);
+ try{const r=await api("/api/download/"+id),z=await JSZip.loadAsync(await r.blob()),apkPath=Object.keys(z.files).find(n=>!z.files[n].dir&&n.toLowerCase().endsWith(".apk"));if(!apkPath)throw Error("APK file not found in GitHub artifact");const b=await z.file(apkPath).async("blob"),a=J("apps",[]).find(x=>x.id==id);
   dl(new Blob([b],{type:"application/vnd.android.package-archive"}),(a?a.pkg:"app")+".apk");say("APK · "+fmt(b.size),"ok")}catch(e){say(e.message,"er")}
 }
 async function build(){
@@ -201,7 +202,7 @@ async function build(){
   if(!Object.keys(z.files).some(n=>/(^|\/)index\.html$/i.test(n)))return say("index.html not found in project","er");
   const zipBase64=await z.generateAsync({type:"base64"});
   say("2/4 …");
-  const {id}=await (await api("/api/build",{method:"POST",body:JSON.stringify({zipBase64,name:v("n"),pkg:v("p"),versionName:v("vn"),versionCode:v("vc"),orientation:$("#o").value,color:$("#c").value})})).json();
+  const {id}=await sendBuild(zipBase64,{name:v("n"),pkg:v("p"),versionName:v("vn"),versionCode:v("vc"),orientation:$("#o").value,color:$("#c").value});
   const A=J("apps",[]);const rec={id,name:v("n"),pkg:v("p"),ver:v("vn"),date:new Date().toISOString().slice(0,10),status:"building"};A.unshift(rec);L.apps=JSON.stringify(A);
   for(;;){
    await new Promise(r=>setTimeout(r,10000));
