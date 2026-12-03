@@ -1,0 +1,177 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: Unique build ID
+        required: true
+        type: string
+      app_name:
+        description: Application display name
+        required: true
+        type: string
+      package_name:
+        description: Android application ID
+        required: true
+        type: string
+      version_name:
+        description: Version name
+        required: true
+        type: string
+      version_code:
+        description: Version code
+        required: true
+        type: string
+      orientation:
+        description: Screen orientation
+        required: true
+        type: choice
+        options: [unspecified, portrait, landscape]
+      color:
+        description: Primary color
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-build-${{ github.event.inputs.build_id }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout build input
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android platform and build tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Prepare Android WebView project
+        env:
+          APP_NAME: ${{ github.event.inputs.app_name }}
+          PACKAGE_NAME: ${{ github.event.inputs.package_name }}
+          VERSION_NAME: ${{ github.event.inputs.version_name }}
+          VERSION_CODE: ${{ github.event.inputs.version_code }}
+          ORIENTATION: ${{ github.event.inputs.orientation }}
+          APP_COLOR: ${{ github.event.inputs.color }}
+        run: |
+          python3 - <<'PY'
+          import os, zipfile, pathlib, re, html
+          src = pathlib.Path("build-input.zip")
+          if not src.exists():
+              raise SystemExit("build-input.zip is missing")
+          root = pathlib.Path("app/src/main/assets/public")
+          root.mkdir(parents=True, exist_ok=True)
+          total = 0
+          with zipfile.ZipFile(src) as z:
+              files = [i for i in z.infolist() if not i.is_dir()]
+              if not files or len(files) > 1000:
+                  raise SystemExit("Invalid number of project files")
+              for info in files:
+                  name = info.filename.replace("\\", "/")
+                  parts = pathlib.PurePosixPath(name).parts
+                  if name.startswith("/") or ".." in parts:
+                      raise SystemExit("Unsafe path in project ZIP")
+                  total += info.file_size
+                  if total > 100 * 1024 * 1024:
+                      raise SystemExit("Project expands beyond 100 MB")
+                  target = root.joinpath(*parts)
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(z.read(info))
+          if not any(p.name.lower() == "index.html" for p in root.rglob("*") if p.is_file()):
+              raise SystemExit("index.html was not found")
+          pkg = os.environ["PACKAGE_NAME"]
+          if not re.fullmatch(r"[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+", pkg):
+              raise SystemExit("Invalid package name")
+          app_name = os.environ["APP_NAME"]
+          version_name = os.environ["VERSION_NAME"]
+          version_code = int(os.environ["VERSION_CODE"])
+          color = os.environ["APP_COLOR"]
+          orientation = os.environ["ORIENTATION"]
+          pathlib.Path("settings.gradle").write_text("pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\\nrootProject.name = 'APKMasterBuild'\\ninclude ':app'\\n")
+          pathlib.Path("build.gradle").write_text("plugins { id 'com.android.application' version '8.7.3' apply false }\\n")
+          app_dir = pathlib.Path("app")
+          (app_dir / "src/main/java" / pathlib.Path(*pkg.split("."))).mkdir(parents=True, exist_ok=True)
+          (app_dir / "build.gradle").write_text(f"""plugins {{ id 'com.android.application' }}
+          android {{
+            namespace '{pkg}'
+            compileSdk 35
+            defaultConfig {{
+              applicationId '{pkg}'
+              minSdk 23
+              targetSdk 35
+              versionCode {version_code}
+              versionName '{version_name}'
+            }}
+          }}
+          """)
+          orient = {"portrait":"portrait", "landscape":"landscape"}.get(orientation, "unspecified")
+          manifest = f'''<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <application android:label="@string/app_name" android:theme="@style/AppTheme" android:usesCleartextTraffic="true" android:hardwareAccelerated="true">
+              <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="{orient}" android:configChanges="orientation|screenSize|keyboardHidden">
+                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+              </activity>
+            </application>
+          </manifest>'''
+          (app_dir / "src/main/AndroidManifest.xml").write_text(manifest)
+          res = app_dir / "src/main/res/values"
+          res.mkdir(parents=True, exist_ok=True)
+          (res / "strings.xml").write_text("<resources><string name='app_name'>" + html.escape(app_name) + "</string></resources>")
+          (res / "styles.xml").write_text(f"""<resources><style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:fontFamily">sans</item><item name="android:colorAccent">{color}</item><item name="android:statusBarColor">{color}</item><item name="android:navigationBarColor">#101010</item><item name="android:windowLightStatusBar">false</item></style></resources>""")
+          java_dir = app_dir / "src/main/java" / pathlib.Path(*pkg.split("."))
+          java = r'''package __PACKAGE__;
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.WebView;
+          import android.webkit.WebSettings;
+          import android.webkit.WebViewClient;
+          import android.webkit.WebChromeClient;
+          import android.view.View;
+          public class MainActivity extends Activity {
+            private WebView web;
+            @Override public void onCreate(Bundle state) {
+              super.onCreate(state);
+              getWindow().getDecorView().setSystemUiVisibility(0);
+              web = new WebView(this);
+              web.setBackgroundColor(0xFFFFFFFF);
+              WebSettings s = web.getSettings();
+              s.setJavaScriptEnabled(true);
+              s.setDomStorageEnabled(true);
+              s.setAllowFileAccess(true);
+              s.setAllowContentAccess(true);
+              s.setMediaPlaybackRequiresUserGesture(false);
+              web.setWebViewClient(new WebViewClient());
+              web.setWebChromeClient(new WebChromeClient());
+              setContentView(web);
+              web.loadUrl("file:///android_asset/public/index.html");
+            }
+            @Override public void onBackPressed() {
+              if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
+            }
+          }'''
+          (java_dir / "MainActivity.java").write_text(java.replace("__PACKAGE__", pkg))
+          PY
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug-signed APK
+        run: gradle --no-daemon assembleDebug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-output
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 3
