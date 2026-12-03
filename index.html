@@ -79,6 +79,7 @@ en:{tag:"YOUR FILES. YOUR APPS. YOUR CONTROL.",back:"Back",build:"BUILD APK",nam
 const t=k=>TXT[lang][k];
 const CARDS=[
 ["h2a","M12 3v12m0 0-4-4m4 4 4-4M5 21h14","HTML TO APK","تبدیل پروژه HTML به APK واقعی","Build a real APK from HTML"],
+["h2a2","M12 3v12m0 0-4-4m4 4 4-4M5 21h14","HTML TO APK","تبدیل پروژه HTML به APK واقعی","Build a real APK from HTML"],
 ["h2z","M4 7h16v13H4zM9 7V4h6v3","HTML TO ZIP","فشرده‌سازی پروژه در ZIP","Pack a project into a ZIP"],
 ["z2h","M4 5h16v14H4zM8 10l-2 2 2 2M16 10l2 2-2 2","ZIP TO HTML","استخراج و مشاهده ZIP","Extract and inspect a ZIP"],
 ["z2a","M5 3h10l4 4v14H5zM12 11v6m0 0-2-2m2 2 2-2","ZIP TO APK","ساخت APK از پروژه ZIP","Build an APK from a ZIP"],
@@ -122,6 +123,7 @@ const VIEWS={
 home(){
  V.innerHTML=`<div class="hero" onclick="go('h2a')"><h2>${t("hero")}</h2><p>${t("heroP")}</p></div><div class="grid">${CARDS.slice(1).map(c=>`<button class="card" onclick="go('${c[0]}')">${svg(c[1])}<b>${c[2]}</b><span>${lang=="fa"?c[3]:c[4]}</span></button>`).join("")}</div>`;
 },
+h2a2(){VIEWS.h2a();},
 h2a(mode){
  const zipOnly=mode=="z";
  wrap(zipOnly?"z2a":"h2a",`<label>${t("file")}</label>${filePick(zipOnly?".zip":".html,.htm,.zip")}${zipOnly?"":`<label>${t("folder")}</label><input id="d" type="file" webkitdirectory>`}
