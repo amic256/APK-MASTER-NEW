@@ -37,7 +37,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: apk-build-\${{ github.event.inputs.build_id }}
+  group: apk-build-${{ github.event.inputs.build_id }}
   cancel-in-progress: false
 
 jobs:
@@ -58,12 +58,12 @@ jobs:
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Prepare Android WebView project
         env:
-          APP_NAME: \${{ github.event.inputs.app_name }}
-          PACKAGE_NAME: \${{ github.event.inputs.package_name }}
-          VERSION_NAME: \${{ github.event.inputs.version_name }}
-          VERSION_CODE: \${{ github.event.inputs.version_code }}
-          ORIENTATION: \${{ github.event.inputs.orientation }}
-          APP_COLOR: \${{ github.event.inputs.color }}
+          APP_NAME: ${{ github.event.inputs.app_name }}
+          PACKAGE_NAME: ${{ github.event.inputs.package_name }}
+          VERSION_NAME: ${{ github.event.inputs.version_name }}
+          VERSION_CODE: ${{ github.event.inputs.version_code }}
+          ORIENTATION: ${{ github.event.inputs.orientation }}
+          APP_COLOR: ${{ github.event.inputs.color }}
         run: |
           python3 - <<'PY'
           import os, zipfile, pathlib, re, html
